@@ -1,0 +1,374 @@
+/* Mv Izyan reethi Bold — Dhivehi (Thaana) brand wordmark */
+@font-face {
+  font-family: 'Mv Izyan reethi Bold';
+  src: url('/fonts/MvIzyanreethi-Bold.woff2') format('woff2'),
+       url('/fonts/MvIzyanreethi-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * LeyHadhiya — DailyFlutterUI-Inspired Design System
+ * Crisp flat neutral canvas (#F7F8FA light / #0A0C10 dark),
+ * pure white tactile cards (rounded-[24px]) with hairline borders,
+ * Sora geometric display headings + Inter UI body, flat high-contrast crimson (#D91D3A).
+ * Zero heavy drop shadows, zero flashy gradients.
+ */
+
+@layer base {
+  :root {
+    --background: 220 20% 97.5%;
+    --foreground: 222 32% 10%;
+
+    --surface-1: 0 0% 100%;
+    --surface-2: 220 18% 95%;
+    --surface-3: 220 15% 91%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 32% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 32% 10%;
+
+    /* Crisp solid medical crimson #D91D3A */
+    --primary: 351 77% 48%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 351 77% 52%;
+    --primary-deep: 351 77% 40%;
+
+    --secondary: 220 16% 94%;
+    --secondary-foreground: 222 28% 16%;
+
+    --muted: 220 16% 94%;
+    --muted-foreground: 220 11% 45%;
+
+    --accent: 351 70% 96%;
+    --accent-foreground: 351 77% 44%;
+
+    --success: 158 64% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 92% 48%;
+    --warning-foreground: 0 0% 100%;
+    --info: 215 88% 52%;
+    --info-foreground: 0 0% 100%;
+
+    --destructive: 354 78% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 16% 91%;
+    --input: 220 16% 89%;
+    --ring: 351 77% 48%;
+
+    --radius: 1.25rem;
+
+    /* Flat solid surfaces — no flashy gradients or radial blobs */
+    --gradient-primary: #D91D3A;
+    --gradient-wallet: #12151C;
+    --gradient-surface: #F7F8FA;
+    --gradient-mesh: none;
+    --gradient-shine: none;
+
+    /* Whisper-subtle minimal elevation — no heavy or colored shadows */
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.025);
+    --shadow-card-hover: 0 2px 6px rgba(15, 23, 42, 0.045);
+    --shadow-glow-primary: none;
+    --shadow-glow-success: none;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 24% 22%;
+    --sidebar-primary: 351 77% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 351 70% 96%;
+    --sidebar-accent-foreground: 351 77% 44%;
+    --sidebar-border: 220 16% 91%;
+    --sidebar-ring: 351 77% 48%;
+  }
+
+  .dark {
+    --background: 220 23% 5%;
+    --foreground: 215 20% 96%;
+
+    --surface-1: 224 22% 10%;
+    --surface-2: 224 19% 13.5%;
+    --surface-3: 224 17% 17.5%;
+
+    --card: 224 22% 10%;
+    --card-foreground: 215 20% 96%;
+
+    --popover: 224 22% 10%;
+    --popover-foreground: 215 20% 96%;
+
+    --primary: 351 82% 57%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 351 82% 60%;
+    --primary-deep: 351 76% 46%;
+
+    --secondary: 224 18% 15%;
+    --secondary-foreground: 215 18% 92%;
+
+    --muted: 224 18% 15%;
+    --muted-foreground: 218 12% 60%;
+
+    --accent: 351 42% 17%;
+    --accent-foreground: 351 84% 78%;
+
+    --success: 158 60% 44%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 90% 54%;
+    --warning-foreground: 0 0% 100%;
+    --info: 215 86% 58%;
+    --info-foreground: 0 0% 100%;
+
+    --destructive: 354 74% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 224 16% 18%;
+    --input: 224 16% 18%;
+    --ring: 351 82% 57%;
+
+    --gradient-primary: #E12D48;
+    --gradient-wallet: #12151C;
+    --gradient-surface: #0A0C10;
+    --gradient-mesh: none;
+
+    --shadow-card: none;
+    --shadow-card-hover: none;
+    --shadow-glow-primary: none;
+    --shadow-glow-success: none;
+
+    --sidebar-background: 224 22% 9%;
+    --sidebar-foreground: 215 18% 90%;
+    --sidebar-primary: 351 82% 57%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 351 38% 17%;
+    --sidebar-accent-foreground: 351 84% 78%;
+    --sidebar-border: 224 16% 16%;
+    --sidebar-ring: 351 82% 57%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    /* No global smooth scrolling: it animates every programmatic/route scroll and feels laggy on iOS */
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
+    /* Do not set -webkit-overflow-scrolling on body: on iOS WebKit it can make
+       position:fixed descendants scroll away with the page (bottom nav detaches). */
+  }
+
+  /* Remove the 300ms tap delay / double-tap zoom wait on interactive elements */
+  button, a, [role="button"], [role="tab"], input, select, textarea, label {
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer utilities {
+  .bg-gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .flutter-hero-gradient {
+    background: var(--gradient-primary);
+  }
+
+  .flutter-wallet-gradient {
+    background: var(--gradient-wallet);
+  }
+
+  .bg-gradient-mesh {
+    background-image: none;
+  }
+
+  .card-shadow {
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-shadow-hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .shadow-glow-primary {
+    box-shadow: none;
+  }
+
+  .shadow-glow-success {
+    box-shadow: none;
+  }
+
+  /* DailyFlutterUI tactile pure-white / obsidian rounded-24px card with hairline border */
+  .flutter-card {
+    @apply bg-card rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] transition-colors duration-150;
+    box-shadow: var(--shadow-card);
+  }
+
+  .flutter-card-interactive {
+    @apply bg-card rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] transition-[color,background-color,border-color,opacity,transform,box-shadow] duration-150 hover:border-black/[0.12] dark:hover:border-white/[0.14] active:scale-[0.985];
+    box-shadow: var(--shadow-card);
+  }
+
+  /* DailyFlutterUI soft tinted input surface */
+  .flutter-input {
+    @apply h-12 rounded-2xl bg-[hsl(var(--surface-2))] border border-transparent focus-visible:border-primary/40 focus-visible:bg-card focus-visible:ring-0 text-sm transition-colors;
+  }
+
+  /* DailyFlutterUI circular top-bar icon button */
+  .flutter-icon-btn {
+    @apply h-10 w-10 rounded-full bg-card border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-foreground hover:bg-muted/70 transition-[color,background-color,border-color,opacity,transform,box-shadow] active:scale-95;
+  }
+
+  /* DailyFlutterUI dark obsidian pill segmented container */
+  .flutter-segment {
+    @apply inline-flex items-center gap-1 p-1 rounded-full bg-[hsl(var(--surface-2))] border border-black/[0.05] dark:border-white/[0.07];
+  }
+
+  .glass {
+    @apply bg-card/95 backdrop-blur-md;
+  }
+
+  .glass-strong {
+    @apply bg-card/95 backdrop-blur-md;
+  }
+
+  .flutter-dock {
+    @apply bg-card/95 backdrop-blur-md border border-black/[0.06] dark:border-white/[0.08];
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tap-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .focus-minimal {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .safe-area-pt {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hover-lift {
+    @apply transition-colors duration-150;
+  }
+
+  .press-scale {
+    @apply transition-transform duration-150 active:scale-[0.98];
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2.2s ease-in-out infinite;
+}
+
+/* ===== Mobile motion smoothing ===== */
+:root {
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Momentum scrolling on iOS for every scroll container */
+.overflow-y-auto,
+.overflow-x-auto,
+.overflow-auto,
+.overflow-y-scroll,
+.overflow-x-scroll,
+[data-radix-scroll-area-viewport] {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Horizontal strips keep native momentum and don't chain into page scroll */
+.overflow-x-auto {
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
+}
+
+/* Modals / sheets / drawers: contain overscroll so the page behind doesn't fight the gesture */
+[role="dialog"],
+[role="alertdialog"],
+[data-vaul-drawer] {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Snappy, GPU-friendly easing for UI transitions */
+.transition-transform,
+.transition-opacity,
+.transition-colors,
+.transition-\[color\,background-color\,border-color\,opacity\,transform\,box-shadow\] {
+  transition-timing-function: var(--ease-smooth);
+}
+
+/* Dialogs are centered with translate(-50%, -50%); the default slide/zoom keyframes
+   overwrite that transform mid-animation and make the dialog jump. Fade only. */
+[role="dialog"].lh-dialog-content,
+[role="alertdialog"] {
+  animation-timing-function: var(--ease-smooth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Portaled mobile bottom nav: keep the fixed layer free of transforms so iOS Chrome
+   does not detach it from the viewport bottom during scroll. */
+[data-bottom-nav] {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  translate: none;
+  will-change: auto;
+  transition: none;
+}
+
+/* Dhivehi brand wordmark */
+.font-thaana-brand {
+  font-family: 'Mv Izyan reethi Bold', 'MV Waheed', 'Faruma', sans-serif;
+  font-weight: 700;
+}
