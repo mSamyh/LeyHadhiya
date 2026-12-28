@@ -49,13 +49,12 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Fetch active merchants and compare PINs in constant time
-    const { data: activeMerchants, error: fetchError } = await supabase
-      .from('merchant_accounts')
-      .select('id, name, is_active, pin')
-      .eq('is_active', true);
+    // Verify PIN against bcrypt pin_hash via server-side RPC (no plaintext PINs stored)
     const pinStr = String(pin).trim();
-    const matched = (activeMerchants || []).find((m: any) => typeof m.pin === 'string' && constantTimeEqual(m.pin, pinStr));
+    const { data: matchedRows, error: fetchError } = await supabase.rpc('verify_merchant_pin_hash', {
+      p_pin: pinStr,
+    });
+    const matched = Array.isArray(matchedRows) && matchedRows.length > 0 ? matchedRows[0] : null;
     const merchant = matched ? { id: matched.id, name: matched.name, is_active: matched.is_active } : null;
 
     if (fetchError) {

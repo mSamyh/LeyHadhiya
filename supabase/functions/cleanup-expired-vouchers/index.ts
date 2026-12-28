@@ -11,10 +11,64 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      serviceRoleKey
     );
+
+    // Authorize caller: service role key, configured cron secret, or admin user JWT
+    const constantTimeEq = (a: string, b: string): boolean => {
+      if (!a || !b || a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      return diff === 0;
+    };
+
+    const authHeader = req.headers.get('authorization') || req.headers.get('Authorization') || '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const cronHeader = (req.headers.get('x-cron-secret') || '').trim();
+
+    let authorized = false;
+    if (bearer && serviceRoleKey && constantTimeEq(bearer, serviceRoleKey)) {
+      authorized = true;
+    }
+    if (!authorized && cronHeader) {
+      const envCronSecret = Deno.env.get('CRON_SECRET') || '';
+      if (envCronSecret && constantTimeEq(cronHeader, envCronSecret)) {
+        authorized = true;
+      } else {
+        const { data: dbCronSecret } = await supabase.rpc('get_app_secret', { p_name: 'VOUCHER_CRON_SECRET' });
+        if (typeof dbCronSecret === 'string' && dbCronSecret && constantTimeEq(cronHeader, dbCronSecret)) {
+          authorized = true;
+        }
+      }
+    }
+    if (!authorized && bearer) {
+      const { data: authData, error: authErr } = await supabase.auth.getUser(bearer);
+      if (!authErr && authData?.user?.id) {
+        const { data: adminRole } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', authData.user.id)
+          .eq('role', 'admin')
+          .maybeSingle();
+        if (adminRole) {
+          authorized = true;
+        } else {
+          return new Response(
+            JSON.stringify({ error: 'Forbidden: admin access required' }),
+            { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      }
+    }
+    if (!authorized) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     console.log('Starting expired voucher cleanup...');
 

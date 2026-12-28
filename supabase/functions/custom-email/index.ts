@@ -73,6 +73,31 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
+    // Validate redirectUrl against strict origin allowlist before any token issuance
+    const ALLOWED_ORIGINS = new Set([
+      "https://leyhadhiya.com",
+      "https://www.leyhadhiya.com",
+      "https://leyhadhiya.vercel.app",
+    ]);
+    let validatedBaseUrl = "https://leyhadhiya.com";
+    if (redirectUrl !== undefined && redirectUrl !== null && String(redirectUrl).trim() !== "") {
+      try {
+        const parsed = new URL(String(redirectUrl).trim());
+        if (!ALLOWED_ORIGINS.has(parsed.origin)) {
+          return new Response(JSON.stringify({ error: "Invalid redirectUrl origin" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json", ...corsHeaders },
+          });
+        }
+        validatedBaseUrl = parsed.origin;
+      } catch {
+        return new Response(JSON.stringify({ error: "Invalid redirectUrl format" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        });
+      }
+    }
+
     console.log("Processing password reset for:", email);
 
     // Check if user exists
@@ -119,9 +144,8 @@ const handler = async (req: Request): Promise<Response> => {
       throw insertError;
     }
 
-    // Build reset link
-    const baseUrl = redirectUrl || "https://leyhadhiya.com";
-    const resetLink = `${baseUrl}/reset-password?token=${token}`;
+    // Build reset link using allowlisted origin
+    const resetLink = `${validatedBaseUrl}/reset-password?token=${token}`;
 
     const emailHtml = `
 <!DOCTYPE html>

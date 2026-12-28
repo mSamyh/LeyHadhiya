@@ -100,14 +100,22 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // Get authorization header for user context
-    const authHeader = req.headers.get("Authorization");
-    let userId: string | undefined;
-    
-    if (authHeader) {
-      const token = authHeader.replace("Bearer ", "");
-      const { data } = await supabase.auth.getUser(token);
-      userId = data?.user?.id;
+    // Require valid authenticated user JWT
+    const authHeader = req.headers.get("Authorization") || req.headers.get("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return new Response(
+        JSON.stringify({ error: "Authorization header required" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    const token = authHeader.slice(7).trim();
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    const userId = authData?.user?.id;
+    if (authError || !userId) {
+      return new Response(
+        JSON.stringify({ error: "Invalid or expired session token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const body: ManageBloodUnitRequest = await req.json();
@@ -120,10 +128,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Verify hospital exists
+    // Verify hospital exists and check caller authorization (owning hospital or admin)
     const { data: hospital, error: hospitalError } = await supabase
       .from("hospitals")
-      .select("id, name")
+      .select("id, name, auth_user_id")
       .eq("id", hospital_id)
       .single();
 
@@ -131,6 +139,25 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({ error: "Hospital not found" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const isHospitalOwner = hospital.auth_user_id === userId;
+    let isAdmin = false;
+    if (!isHospitalOwner) {
+      const { data: adminRole } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin")
+        .maybeSingle();
+      isAdmin = !!adminRole;
+    }
+
+    if (!isHospitalOwner && !isAdmin) {
+      return new Response(
+        JSON.stringify({ error: "Forbidden: not authorized to manage units for this hospital" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
